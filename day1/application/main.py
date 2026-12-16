@@ -1,25 +1,73 @@
-class Student:
-    """Represent a student."""
+from student import Student
+from student_manager import StudentManager
+from storage import load_students, save_students
 
-    def __init__(self, name, age, python, mathematics, communication):
-        # Store the student details
-        self.name = name
-        self.age = age
-        self.python = python
-        self.mathematics = mathematics
-        self.communication = communication
+manager = StudentManager()
 
-    def calculate_percentage(self):
-        """Calculate the student's percentage."""
-        total = self.python + self.mathematics + self.communication
-        percentage = total / 3
-        return percentage
+# Load existing student records
+manager.students = load_students("students.json", Student)
 
-    def display(self):
-        """Display the student's details."""
-        print(f"Name: {self.name}")
-        print(f"Age: {self.age}")
-        print(f"Python: {self.python}")
-        print(f"Mathematics: {self.mathematics}")
-        print(f"Communication: {self.communication}")
-        print(f"Percentage: {self.calculate_percentage():.2f}%")
+while True:
+    print("\n===== Student Management System =====")
+    print("1. Add Student")
+    print("2. View Students")
+    print("3. Find Student")
+    print("4. Update Student")
+    print("5. Delete Student")
+    print("6. Exit")
+
+    choice = input("Enter your choice: ")
+
+    if choice == "1":
+        name = input("Enter student name: ")
+        age = int(input("Enter student age: "))
+        python = float(input("Enter Python marks: "))
+        mathematics = float(input("Enter Mathematics marks: "))
+        communication = float(input("Enter Communication marks: "))
+
+        student = Student(name, age, python, mathematics, communication)
+
+        manager.add_student(student)
+        save_students(manager.students, "students.json")
+
+        print("Student added successfully.")
+
+    elif choice == "2":
+        manager.view_students()
+
+    elif choice == "3":
+        name = input("Enter student name: ")
+        student = manager.find_student(name)
+
+        if student:
+            student.display()
+        else:
+            print("Student not found.")
+
+    elif choice == "4":
+        name = input("Enter student name: ")
+        python = float(input("Enter new Python marks: "))
+        mathematics = float(input("Enter new Mathematics marks: "))
+        communication = float(input("Enter new Communication marks: "))
+
+        if manager.update_student(name, python, mathematics, communication):
+            save_students(manager.students, "students.json")
+            print("Student updated successfully.")
+        else:
+            print("Student not found.")
+
+    elif choice == "5":
+        name = input("Enter student name: ")
+
+        if manager.delete_student(name):
+            save_students(manager.students, "students.json")
+            print("Student deleted successfully.")
+        else:
+            print("Student not found.")
+
+    elif choice == "6":
+        print("Exiting application.")
+        break
+
+    else:
+        print("Invalid choice. Please enter a number from 1 to 6.")
